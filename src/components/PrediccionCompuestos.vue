@@ -1,68 +1,3 @@
-<template>
-  <div>
-    <div v-if="!mostrarResultados">
-      <div class="header">
-        <h2>Cálculo de Compuestos Requeridos</h2>
-      </div>
-      <div class="form-card">
-        <div class="energy-input-section">
-          <label for="desired-energy">Energía deseada (MWh):</label>
-          <input id="desired-energy" type="number" v-model.number="energiaObjetivo" class="form-input" />
-        </div>
-        
-        <div class="restrictions-toggle">
-          <input type="checkbox" id="toggle-restrictions" v-model="deseaRestricciones">
-          <label for="toggle-restrictions">¿Desea agregar restricciones?</label>
-        </div>
-
-        <div v-if="deseaRestricciones" class="restrictions-section">
-          <h3 class="mixer-title">Restricciones de la mezcla</h3>
-          <div class="constraints-grid">
-            <div v-for="constraint in constraintsList" :key="constraint.key" class="constraint-card">
-              <h4 class="capitalize">{{ constraint.name }}</h4>
-              <div class="form-group-inline">
-                <label>Máx. Tonelaje</label>
-                <input type="number" v-model.number="constraint.maxTons" class="form-input">
-              </div>
-              <div class="exclude-toggle">
-                <input type="checkbox" v-model="constraint.excluded" :id="'exclude-' + constraint.key">
-                <label :for="'exclude-' + constraint.key">Excluir componente</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div v-if="errorApi" class="error-alert">{{ errorApi }}</div>
-
-        <button @click="calcularOptimizacion" :disabled="cargando" class="calculate-btn">
-          {{ cargando ? 'Calculando...' : 'Calcular Mezcla Óptima' }}
-        </button>
-      </div>
-    </div>
-
-    <div v-else>
-       <div class="header">
-        <h2>Resultados de la Optimización</h2>
-      </div>
-      <div class="results-grid">
-        <div class="result-card">
-          <h4>Energía Total Alcanzada</h4>
-          <p class="energy-value">{{ resultados.energiaAlcanzada.toFixed(2) }} MWh</p>
-          <small>Objetivo: {{ energiaObjetivo }} MWh</small>
-        </div>
-        <div class="result-card recommendation-card">
-          <h4>Mezcla Óptima (Toneladas)</h4>
-          <p v-if="Object.keys(resultados.mezclaOptima).length === 0">No se encontró una mezcla óptima con las restricciones dadas.</p>
-          <p v-for="(tonelaje, key) in resultados.mezclaOptima" :key="key">
-            <span class="capitalize">{{ key.replace(/_/g, ' ') }}</span>: <strong>{{ tonelaje.toFixed(2) }} Ton</strong>
-          </p>
-        </div>
-      </div>
-      <button @click="realizarOtroCalculo" class="calculate-btn secondary">Realizar otro cálculo</button>
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { ref, reactive, computed } from 'vue';
 import apiClient from '@/services/api.js';
@@ -155,52 +90,204 @@ const realizarOtroCalculo = () => {
 };
 </script>
 
+<template>
+  <div>
+    <div v-if="!mostrarResultados">
+      <div class="header">
+        <h2>Cálculo de Compuestos Requeridos</h2>
+      </div>
+      <div class="form-card">
+        <div class="energy-input-section">
+          <label for="desired-energy">Energía deseada (MWh):</label>
+          <input id="desired-energy" type="number" v-model.number="energiaObjetivo" class="form-input" />
+        </div>
+        
+        <div class="restrictions-toggle">
+          <input type="checkbox" id="toggle-restrictions" v-model="deseaRestricciones">
+          <label for="toggle-restrictions">¿Desea agregar restricciones?</label>
+        </div>
+
+        <div v-if="deseaRestricciones" class="restrictions-section">
+          <h3 class="mixer-title">Restricciones de la mezcla</h3>
+          <div class="constraints-grid">
+            <div v-for="constraint in constraintsList" :key="constraint.key" class="constraint-card">
+              <h4 class="capitalize">{{ constraint.name }}</h4>
+              <div class="form-group-inline">
+                <label>Máx. Tonelaje</label>
+                <input type="number" v-model.number="constraint.maxTons" class="form-input">
+              </div>
+              <div class="exclude-toggle">
+                <input type="checkbox" v-model="constraint.excluded" :id="'exclude-' + constraint.key">
+                <label :for="'exclude-' + constraint.key">Excluir componente</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="errorApi" class="error-alert">{{ errorApi }}</div>
+
+        <button @click="calcularOptimizacion" :disabled="cargando" class="calculate-btn">
+          {{ cargando ? 'Calculando...' : 'Calcular Mezcla Óptima' }}
+        </button>
+      </div>
+    </div>
+
+    <div v-else>
+       <div class="header">
+        <h2>Resultados de la Optimización</h2>
+      </div>
+      <div class="results-grid">
+        <div class="result-card">
+          <h4>Energía Total Alcanzada</h4>
+          <p class="energy-value">{{ resultados.energiaAlcanzada.toFixed(2) }} MWh</p>
+          <small>Objetivo: {{ energiaObjetivo }} MWh</small>
+        </div>
+        <div class="result-card recommendation-card">
+          <h4>Mezcla Óptima (Toneladas)</h4>
+          <p v-if="Object.keys(resultados.mezclaOptima).length === 0">No se encontró una mezcla óptima con las restricciones dadas.</p>
+          <p v-for="(tonelaje, key) in resultados.mezclaOptima" :key="key">
+            <span class="capitalize">{{ key.replace(/_/g, ' ') }}</span>: <strong>{{ tonelaje.toFixed(2) }} Ton</strong>
+          </p>
+        </div>
+      </div>
+      <button @click="realizarOtroCalculo" class="calculate-btn secondary">Realizar otro cálculo</button>
+    </div>
+  </div>
+</template>
+
 <style scoped>
-/* --- Estilos Generales (sin cambios) --- */
-.header h2 { font-size: 40px; color: #111827; margin-top: 0; }
-.form-card { background-color: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-.form-input { padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 16px; }
-.form-input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 2px #c7d2fe; }
-.calculate-btn { display: block; margin-left: auto; margin-top: 20px; padding: 10px 25px; font-size: 16px; font-weight: 600; color: #ffffff; background-color: #4f46e5; border: none; border-radius: 6px; cursor: pointer; transition: background-color 0.2s; }
-.calculate-btn:hover { background-color: #4338ca; }
-.calculate-btn:disabled { background-color: #a5b4fc; cursor: not-allowed; }
-.calculate-btn.secondary { background-color: #6b7280; float: right; }
-.calculate-btn.secondary:hover { background-color: #4b5563; }
-.error-alert { background-color: #fef2f2; color: #991b1b; padding: 15px; border-radius: 8px; margin-top: 20px; border: 1px solid #fecaca; text-align: center; }
-.capitalize { text-transform: capitalize; }
-.energy-input-section { display: flex; align-items: center; gap: 15px; padding-bottom: 20px; }
-.energy-input-section label { font-weight: 600; color: #374151; font-size: 18px; }
-.mixer-title { font-size: 20px; margin-top: 0; margin-bottom: 20px; }
-.results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px; }
-.result-card { background-color: #ffffff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-.result-card h4 { margin-top: 0; margin-bottom: 15px; color: #374151; }
-.energy-value { font-size: 2.5rem; font-weight: bold; color: #10b981; text-align: center; margin: 10px 0; }
-.result-card small { text-align: center; display: block; color: #6b7280; }
-.recommendation-card p { font-size: 1.1rem; color: #4b5563; margin: 8px 0; }
+/* --- ESTILOS BASE (MOBILE-FIRST) --- */
 
-.restrictions-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
-  padding: 15px;
-  background-color: #f9fafb;
-  border-radius: 8px;
+.header h2 { 
+  font-size: 28px; /* Tamaño de fuente reducido para móviles */
+  color: #111827; 
+  margin-top: 0; 
 }
-.restrictions-toggle label {
-  font-weight: 600;
-  color: #374151;
-  user-select: none;
+.form-card, .result-card { 
+  background-color: #ffffff; 
+  padding: 20px; /* Padding reducido para móviles */
+  border-radius: 8px; 
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
 }
-.restrictions-section {
-  margin-top: 25px;
-  border-top: 1px solid #eee;
-  padding-top: 25px;
+.form-input { 
+  padding: 9px 12px; 
+  border: 1px solid #d1d5db; 
+  border-radius: 6px; 
+  font-size: 16px; 
+  width: 100%; /* Ocupa todo el ancho disponible */
+  box-sizing: border-box; /* Asegura que el padding no afecte el ancho total */
 }
-
+.form-input:focus { 
+  outline: none; 
+  border-color: #4f46e5; 
+  box-shadow: 0 0 0 2px #c7d2fe; 
+}
+.calculate-btn { 
+  display: block; 
+  width: 100%; /* Botón a todo lo ancho para fácil acceso en móvil */
+  margin-top: 20px; 
+  padding: 12px 25px; 
+  font-size: 16px; 
+  font-weight: 600; 
+  color: #ffffff; 
+  background-color: #4f46e5; 
+  border: none; 
+  border-radius: 6px; 
+  cursor: pointer; 
+  transition: background-color 0.2s; 
+}
+.calculate-btn:hover { 
+  background-color: #4338ca; 
+}
+.calculate-btn:disabled { 
+  background-color: #a5b4fc; 
+  cursor: not-allowed; 
+}
+.calculate-btn.secondary { 
+  background-color: #6b7280; 
+}
+.calculate-btn.secondary:hover { 
+  background-color: #4b5563; 
+}
+.error-alert { 
+  background-color: #fef2f2; 
+  color: #991b1b; 
+  padding: 15px; 
+  border-radius: 8px; 
+  margin-top: 20px; 
+  border: 1px solid #fecaca; 
+  text-align: center; 
+}
+.capitalize { 
+  text-transform: capitalize; 
+}
+.energy-input-section { 
+  display: flex; 
+  flex-direction: column; /* Apila los elementos verticalmente en móvil */
+  align-items: flex-start; /* Alinea a la izquierda */
+  gap: 8px; 
+  padding-bottom: 20px; 
+}
+.energy-input-section label { 
+  font-weight: 600; 
+  color: #374151; 
+  font-size: 16px; 
+}
+.mixer-title { 
+  font-size: 18px; 
+  margin-top: 0; 
+  margin-bottom: 20px; 
+}
+.results-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Grid ya responsivo */
+  gap: 20px; 
+  margin-bottom: 20px; 
+}
+.result-card h4 { 
+  margin-top: 0; 
+  margin-bottom: 15px; 
+  color: #374151; 
+}
+.energy-value { 
+  font-size: 2.2rem; /* Tamaño de fuente ajustado */
+  font-weight: bold; 
+  color: #10b981; 
+  text-align: center; 
+  margin: 10px 0; 
+}
+.result-card small { 
+  text-align: center; 
+  display: block; 
+  color: #6b7280; 
+}
+.recommendation-card p { 
+  font-size: 1.1rem; 
+  color: #4b5563; 
+  margin: 8px 0; 
+}
+.restrictions-toggle { 
+  display: flex; 
+  align-items: center; 
+  gap: 10px; 
+  margin-top: 20px; 
+  padding: 15px; 
+  background-color: #f9fafb; 
+  border-radius: 8px; 
+}
+.restrictions-toggle label { 
+  font-weight: 600; 
+  color: #374151; 
+  user-select: none; 
+}
+.restrictions-section { 
+  margin-top: 25px; 
+  border-top: 1px solid #eee; 
+  padding-top: 25px; 
+}
 .constraints-grid { 
   display: grid; 
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* Grid ya responsivo */
   gap: 20px; 
 }
 .constraint-card { 
@@ -233,5 +320,47 @@ const realizarOtroCalculo = () => {
   font-size: 14px; 
   color: #4b5563; 
   user-select: none; 
+}
+
+/* --- MEDIA QUERY PARA PANTALLAS MÁS GRANDES (TABLETS Y ESCRITORIO) --- */
+@media (min-width: 768px) {
+  .header h2 {
+    font-size: 40px; /* Restauramos el tamaño grande */
+  }
+
+  .form-card, .result-card {
+    padding: 25px; /* Restauramos el padding */
+  }
+
+  .form-input {
+    width: auto; /* El input ya no ocupa todo el ancho */
+  }
+
+  .calculate-btn {
+    width: auto; /* El botón ya no es de ancho completo */
+    margin-left: auto; /* Se alinea a la derecha */
+  }
+
+  .calculate-btn.secondary {
+    float: right; /* Flota a la derecha como en el diseño original */
+  }
+
+  .energy-input-section {
+    flex-direction: row; /* Elementos en horizontal */
+    align-items: center; /* Centrados verticalmente */
+    gap: 15px;
+  }
+  
+  .energy-input-section label {
+    font-size: 18px;
+  }
+
+  .mixer-title {
+    font-size: 20px;
+  }
+
+  .energy-value {
+    font-size: 2.5rem; /* Restauramos el tamaño de fuente grande */
+  }
 }
 </style>

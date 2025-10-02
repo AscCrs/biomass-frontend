@@ -1,66 +1,3 @@
-<template>
-  <div>
-    <div v-if="!mostrarResultados">
-      <div class="header">
-        <h2>Calculo de la predicción energética</h2>
-      </div>
-      <div class="form-card">
-        <h3>Información de la biomasa</h3>
-        <div class="form-group">
-          <label for="compounds-select">Cantidad de compuestos</label>
-          <select id="compounds-select" v-model.number="numeroDeCompuestos" class="select-input">
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-          </select>
-        </div>
-        
-        <div v-if="errorApi" class="error-alert">{{ errorApi }}</div>
-        
-        <transition-group name="fade" tag="div" class="dynamic-forms-wrapper">
-          <FormularioCompuesto
-            v-for="n in numeroDeCompuestos"
-            :key="n"
-            :numero="n"
-            :cantidadDisabled="false"
-            v-model="datosCompuestos[n-1]"
-          />
-        </transition-group>
-        
-        <button class="calculate-btn" @click="calcularResultados" :disabled="cargando">
-          {{ cargando ? 'Calculando...' : 'Calcular' }}
-        </button>
-      </div>
-    </div>
-
-    <div v-else>
-      <div class="header">
-        <h2>Resultados Obtenidos</h2>
-      </div>
-      <div class="results-grid">
-        <div class="result-card chart-container">
-          <canvas ref="graficaResultadosCanvas"></canvas>
-        </div>
-        <div class="result-card">
-          <h4>Ganancia energética estimada:</h4>
-          <p class="energy-value">{{ resultados.gananciaEnergetica.toFixed(2) }} kW</p>
-        </div>
-        <div class="result-card">
-          <h4>Biomasa total procesada:</h4>
-          <p class="energy-value secondary-value">{{ resultados.totalBiomasa.toFixed(2) }} Ton</p>
-        </div>
-        <div class="result-card recommendation-card">
-          <h4>Recomendación para maximización:</h4>
-          <p v-for="(value, key) in resultados.composicion" :key="key">
-            <span class="capitalize">{{ key.replace('_', ' ') }}</span>: <strong>{{ value.porcentaje.toFixed(2) }}%</strong>
-          </p>
-        </div>
-      </div>
-      <button class="calculate-btn secondary" @click="realizarOtroCalculo">Realizar otro cálculo</button>
-    </div>
-  </div>
-</template>
-
 <script setup>
 import { ref, reactive, watch, nextTick, computed } from 'vue';
 import Chart from 'chart.js/auto';
@@ -206,7 +143,71 @@ const realizarOtroCalculo = () => {
 };
 </script>
 
+<template>
+  <div>
+    <div v-if="!mostrarResultados">
+      <div class="header">
+        <h2>Cálculo de la predicción energética</h2>
+      </div>
+      <div class="form-card">
+        <h3>Información de la biomasa</h3>
+        <div class="form-group">
+          <label for="compounds-select">Cantidad de compuestos</label>
+          <select id="compounds-select" v-model.number="numeroDeCompuestos" class="select-input">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        
+        <div v-if="errorApi" class="error-alert">{{ errorApi }}</div>
+        
+        <transition-group name="fade" tag="div" class="dynamic-forms-wrapper">
+          <FormularioCompuesto
+            v-for="n in numeroDeCompuestos"
+            :key="n"
+            :numero="n"
+            :cantidadDisabled="false"
+            v-model="datosCompuestos[n-1]"
+          />
+        </transition-group>
+        
+        <button class="calculate-btn" @click="calcularResultados" :disabled="cargando">
+          {{ cargando ? 'Calculando...' : 'Calcular' }}
+        </button>
+      </div>
+    </div>
+
+    <div v-else>
+      <div class="header">
+        <h2>Resultados Obtenidos</h2>
+      </div>
+      <div class="results-grid">
+        <div class="result-card chart-container">
+          <canvas ref="graficaResultadosCanvas"></canvas>
+        </div>
+        <div class="result-card">
+          <h4>Ganancia energética estimada:</h4>
+          <p class="energy-value">{{ resultados.gananciaEnergetica.toFixed(2) }} kW</p>
+        </div>
+        <div class="result-card">
+          <h4>Biomasa total procesada:</h4>
+          <p class="energy-value secondary-value">{{ resultados.totalBiomasa.toFixed(2) }} Ton</p>
+        </div>
+        <div class="result-card recommendation-card">
+          <h4>Recomendación para maximización:</h4>
+          <p v-for="(value, key) in resultados.composicion" :key="key">
+            <span class="capitalize">{{ key.replace('_', ' ') }}</span>: <strong>{{ value.porcentaje.toFixed(2) }}%</strong>
+          </p>
+        </div>
+      </div>
+      <button class="calculate-btn secondary" @click="realizarOtroCalculo">Realizar otro cálculo</button>
+    </div>
+  </div>
+</template>
+
 <style scoped>
+/* --- ESTILOS GENERALES Y DE ALERTA --- */
 .error-alert {
   background-color: #fef2f2;
   color: #991b1b;
@@ -217,24 +218,39 @@ const realizarOtroCalculo = () => {
   border: 1px solid #fecaca;
   text-align: center;
 }
+
+.fade-enter-active, .fade-leave-active { 
+  transition: opacity 0.4s ease; 
+}
+.fade-enter, .fade-leave-to { 
+  opacity: 0; 
+}
+
+/* --- ESTILOS BASE (MOBILE-FIRST) --- */
+
 .header h2 { 
-  font-size: 40px; 
+  /* Tamaño de fuente más pequeño para móviles */
+  font-size: 28px; 
   color: #111827; 
   margin-top: 0; 
 }
-.form-card { 
-  background-color: #ffffff; 
-  padding: 25px; 
+
+.form-card, .result-card { 
+  background-color: #ffffff;
+  /* Menos padding en pantallas pequeñas */
+  padding: 20px; 
   border-radius: 8px; 
   box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
 }
+
 .form-card h3 { 
-  font-size: 20px; 
+  font-size: 18px; 
   margin-top: 0; 
   margin-bottom: 20px; 
   border-bottom: 1px solid #eee; 
   padding-bottom: 15px; 
 }
+
 .form-group { 
   margin-bottom: 20px; 
 }
@@ -244,6 +260,7 @@ const realizarOtroCalculo = () => {
   font-weight: 600; 
   color: #374151; 
 }
+
 .select-input { 
   width: 100px; 
   padding: 8px; 
@@ -251,11 +268,13 @@ const realizarOtroCalculo = () => {
   border: 1px solid #d1d5db; 
   font-size: 16px; 
 }
+
 .calculate-btn { 
+  /* Botón a todo lo ancho en móviles para facilitar el toque */
   display: block; 
-  margin-left: auto; 
+  width: 100%;
   margin-top: 20px;
-  padding: 10px 25px; 
+  padding: 12px 25px; 
   font-size: 16px; 
   font-weight: 600; 
   color: #ffffff; 
@@ -272,70 +291,104 @@ const realizarOtroCalculo = () => {
   background-color: #a5b4fc;
   cursor: not-allowed;
 }
-.fade-enter-active, .fade-leave-active { 
-  transition: opacity 0.4s ease; 
+.calculate-btn.secondary { 
+  background-color: #6b7280; 
 }
-.fade-enter, .fade-leave-to { 
-  opacity: 0; 
+.calculate-btn.secondary:hover { 
+  background-color: #4b5563; 
 }
+
+/* --- ESTILOS DE LA VISTA DE RESULTADOS --- */
+
 .results-grid { 
   display: grid; 
+  /* Esta línea ya es responsiva: crea columnas flexibles que se apilan en móvil */
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 20px; 
   margin-bottom: 20px; 
 }
+
 .result-card { 
-  background-color: #ffffff; 
-  padding: 25px; 
-  border-radius: 8px; 
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
   display: flex; 
   flex-direction: column; 
   justify-content: center; 
 }
+
 .result-card h4 { 
   margin-top: 0; 
   margin-bottom: 15px; 
   color: #374151; 
 }
+
 .energy-value { 
-  font-size: 2.5rem; 
+  /* Tamaño de fuente ajustado para móviles */
+  font-size: 2.2rem; 
   font-weight: bold; 
   color: #10b981; 
   text-align: center; 
   margin: 10px 0; 
 }
+
 .energy-value.secondary-value {
   color: #4f46e5;
-  font-size: 2.2rem;
+  font-size: 2rem;
 }
+
 .recommendation-card p { 
-  font-size: 1.1rem; 
+  font-size: 1rem; 
   color: #4b5563; 
   margin: 5px 0; 
 }
+
 .capitalize {
   text-transform: capitalize;
 }
+
 .chart-container { 
-  min-height: 350px;
+  min-height: 300px;
+  /* En móvil, el gráfico ocupa todo el ancho */
   grid-column: 1 / -1;
 }
+
+/* --- MEDIA QUERY PARA PANTALLAS MÁS GRANDES (TABLETS Y ESCRITORIO) --- */
+
 @media (min-width: 768px) {
+  .header h2 {
+    /* Restauramos el tamaño de fuente grande */
+    font-size: 40px; 
+  }
+
+  .form-card, .result-card {
+    /* Aumentamos el padding */
+    padding: 25px; 
+  }
+
+  .calculate-btn {
+    /* El botón ya no ocupa todo el ancho */
+    width: auto;
+    margin-left: auto;
+  }
+  .calculate-btn.secondary { 
+    /* Usamos float para alinear a la derecha en escritorio */
+    float: right; 
+  }
+
+  .energy-value {
+    font-size: 2.5rem;
+  }
+  .energy-value.secondary-value {
+    font-size: 2.2rem;
+  }
+  
+  /* Se redefine el grid para un layout de escritorio más complejo */
+  .results-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .chart-container {
     grid-column: 1 / 2;
     grid-row: 1 / 4;
     min-height: 400px;
   }
-  .results-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.calculate-btn.secondary { 
-  background-color: #6b7280; 
-  float: right; 
-}
-.calculate-btn.secondary:hover { 
-  background-color: #4b5563; 
 }
 </style>

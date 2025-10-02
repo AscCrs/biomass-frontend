@@ -1,3 +1,28 @@
+<script setup>
+import { computed } from 'vue';
+
+const props = defineProps({
+  numero: {
+    type: Number,
+    required: true
+  },
+  modelValue: {
+    type: Object,
+    required: true
+  }
+});
+
+const emit = defineEmits(['update:modelValue']);
+
+const localCompuesto = computed({
+  get: () => props.modelValue,
+  
+  set: (newValue) => {
+    emit('update:modelValue', newValue);
+  }
+});
+</script>
+
 <template>
   <div class="compound-form">
     <h4>Compuesto {{ numero }}</h4>
@@ -26,31 +51,6 @@
     </div>
   </div>
 </template>
-
-<script setup>
-import { computed } from 'vue';
-
-const props = defineProps({
-  numero: {
-    type: Number,
-    required: true
-  },
-  modelValue: {
-    type: Object,
-    required: true
-  }
-});
-
-const emit = defineEmits(['update:modelValue']);
-
-const localCompuesto = computed({
-  get: () => props.modelValue,
-  
-  set: (newValue) => {
-    emit('update:modelValue', newValue);
-  }
-});
-</script>
 
 <style scoped>
 .compound-form {
